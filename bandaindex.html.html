@@ -1,0 +1,620 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:Arial,sans-serif}
+.wrap{background:#fff;padding:16px;max-width:960px;margin:0 auto}
+.hdr{background:#0000FA;color:#fff;padding:14px 20px;border-radius:10px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:17px;font-weight:900;letter-spacing:1px}
+.hdr p{font-size:11px;opacity:.8;margin-top:3px}
+.belt-wrap{border:3px solid #0000FA;border-radius:12px;background:#f0f4ff;padding:10px;margin-bottom:16px;overflow:hidden}
+canvas#belt{display:block;width:100%;border-radius:8px}
+.ctrl-row{display:flex;gap:8px;margin-bottom:6px;align-items:center;flex-wrap:wrap}
+.ctrl-btn{background:#0000FA;color:#fff;border:none;border-radius:7px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
+.ctrl-btn:hover{background:#0002cc}
+.ctrl-btn.red{background:#c0000a}
+.ctrl-btn.red:hover{background:#900007}
+.speed-row{display:flex;align-items:center;gap:8px;margin-left:auto}
+.speed-row label{font-size:12px;font-weight:700;color:#0000FA}
+.speed-row input{width:110px;accent-color:#0000FA}
+.speed-val{font-size:13px;font-weight:700;color:#0000FA;min-width:55px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.metric-card{border:2.5px solid #0000FA;border-radius:10px;padding:12px 10px;background:#fff;text-align:center;transition:border-color .3s,background .3s}
+.metric-card.warn{border-color:#c0000a;background:#fff5f5}
+.metric-card.ok{border-color:#007a2a;background:#f0fff4}
+.mc-icon{width:42px;height:42px;margin:0 auto 7px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.mc-icon svg{width:24px;height:24px}
+.mc-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;margin-bottom:3px}
+.mc-val{font-size:20px;font-weight:900;color:#0000FA}
+.mc-val.danger{color:#c0000a}
+.mc-val.safe{color:#007a2a}
+.mc-unit{font-size:11px;color:#888;font-weight:600}
+.status-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.status-pill{display:flex;align-items:center;gap:6px;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:700;border:2px solid}
+.status-pill.bad{background:#fff0f0;border-color:#c0000a;color:#c0000a}
+.status-pill.warn{background:#fffbe6;border-color:#cc8800;color:#cc8800}
+.status-pill.ok{background:#f0fff4;border-color:#007a2a;color:#007a2a}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.bad{background:#c0000a}
+.dot.warn{background:#cc8800}
+.dot.ok{background:#007a2a}
+.steps-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.snav{background:#fff;color:#0000FA;border:2px solid #0000FA;border-radius:7px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.snav.active,.snav:hover{background:#0000FA;color:#fff}
+.panel{display:none}
+.panel.active{display:block}
+.step-card{border:2.5px solid #0000FA;border-radius:10px;padding:16px;background:#fff;margin-bottom:10px}
+.step-title{background:#0000FA;color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:6px;display:inline-block;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.mini-card{border:1.5px solid #0000FA;border-radius:8px;padding:10px;display:flex;align-items:center;gap:8px}
+.mini-icon{width:32px;height:32px;border-radius:50%;background:#eeeeff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mini-icon svg{width:18px;height:18px}
+.mini-label{font-size:11px;color:#555;font-weight:700}
+.mini-val{font-size:14px;font-weight:900;color:#0000FA}
+.mini-val.bad{color:#c0000a}
+.mini-val.good{color:#007a2a}
+.cmp{display:flex;gap:10px}
+.cmp-col{flex:1;border-radius:8px;padding:12px}
+.cmp-col.manual{border:2px solid #888;background:#f8f8f8}
+.cmp-col.campo{border:2px solid #c0000a;background:#fff5f5}
+.cmp-title{font-size:12px;font-weight:700;margin-bottom:8px;color:#0000FA}
+.cmp-title.red{color:#c0000a}
+.li{font-size:12px;color:#333;padding:3px 0;border-bottom:1px solid #eee}
+.li:last-child{border-bottom:none}
+.alert{background:#eeeeff;border-left:5px solid #0000FA;padding:10px 14px;border-radius:0 7px 7px 0;font-size:13px;color:#0000FA;font-weight:700;margin-top:10px}
+.prod-box{background:#0000FA;color:#fff;border-radius:10px;padding:16px;text-align:center;margin-bottom:12px}
+.prod-name{font-size:18px;font-weight:900;letter-spacing:2px}
+.prod-sub{font-size:11px;opacity:.8;margin-top:4px}
+.justify-list{list-style:none;padding:0}
+.justify-list li{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid #dde;font-size:12px}
+.justify-list li:last-child{border-bottom:none}
+.bullet{width:8px;height:8px;border-radius:50%;background:#0000FA;flex-shrink:0;margin-top:4px}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.res-item{background:#eeeeff;border:1.5px solid #0000FA;border-radius:7px;padding:8px 10px;font-size:12px;color:#0000FA;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+.res-item svg{width:16px;height:16px;flex-shrink:0}
+.vs-row{display:flex;gap:10px}
+.vs-col{flex:1;border-radius:8px;padding:12px;font-size:12px}
+.vs-col.app{background:#eeeeff;border:2px solid #0000FA}
+.vs-col.sop{background:#0000FA;color:#fff}
+.vs-title{font-size:13px;font-weight:700;margin-bottom:6px}
+.concl-box{background:#0000FA;color:#fff;border-radius:10px;padding:20px;text-align:center}
+.concl-title{font-size:17px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+.concl-text{font-size:13px;opacity:.92;line-height:1.7}
+.nav-row{display:flex;gap:8px;margin-top:12px}
+.nav-btn{flex:1;background:#fff;color:#0000FA;border:2.5px solid #0000FA;border-radius:7px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center}
+.nav-btn:hover{background:#eeeeff}
+.nav-btn.next{background:#0000FA;color:#fff}
+.nav-btn.next:hover{background:#0002cc}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pulse{animation:pulse 1.2s infinite}
+</style>
+
+<div class="wrap">
+<div class="hdr">
+  <div>
+    <h1>MOLUB – BANDA TRANSPORTADORA INDUSTRIAL</h1>
+    <p>Ejercicio práctico de selección de lubricante | Zona de carga</p>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:22px;font-weight:900;letter-spacing:2px">SYNLOX</div>
+    <div style="font-size:10px;opacity:.7">TECHNICAL SELECTION</div>
+  </div>
+</div>
+
+<div class="belt-wrap">
+  <div class="ctrl-row">
+    <button class="ctrl-btn" id="btnStart" onclick="toggleBelt()">&#9654; INICIAR BANDA</button>
+    <button class="ctrl-btn red" id="btnAlarm" onclick="toggleAlarm()">&#9888; SIMULAR FALLA</button>
+    <div class="speed-row">
+      <label>VELOCIDAD:</label>
+      <input type="range" id="speedSlider" min="1" max="5" step="1" value="3" oninput="updateSpeed(this.value)">
+      <span class="speed-val" id="speedLabel">2200 RPM</span>
+    </div>
+  </div>
+  <canvas id="belt" height="200"></canvas>
+</div>
+
+<div class="metrics" id="metricsGrid">
+  <div class="metric-card warn" id="mc-temp">
+    <div class="mc-icon" style="background:#fff0f0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#c0000a" stroke-width="2" stroke-linecap="round">
+        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+      </svg>
+    </div>
+    <div class="mc-label">Temperatura</div>
+    <div class="mc-val danger" id="v-temp">95 °C</div>
+    <div class="mc-unit">Máx manual: 80°C</div>
+  </div>
+  <div class="metric-card warn" id="mc-rpm">
+    <div class="mc-icon" style="background:#eeeeff">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    </div>
+    <div class="mc-label">Velocidad</div>
+    <div class="mc-val" id="v-rpm">2200 RPM</div>
+    <div class="mc-unit">Operación continua</div>
+  </div>
+  <div class="metric-card warn" id="mc-carga">
+    <div class="mc-icon" style="background:#fff8e6">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#cc8800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      </svg>
+    </div>
+    <div class="mc-label">Carga</div>
+    <div class="mc-val danger">ALTA</div>
+    <div class="mc-unit">Zona de carga pesada</div>
+  </div>
+  <div class="metric-card warn" id="mc-vib">
+    <div class="mc-icon" style="background:#fff0f0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#c0000a" stroke-width="2" stroke-linecap="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <div class="mc-label">Vibración</div>
+    <div class="mc-val danger">ALTA</div>
+    <div class="mc-unit">Impacto en rodamiento</div>
+  </div>
+  <div class="metric-card warn" id="mc-polvo">
+    <div class="mc-icon" style="background:#f5f0ff">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7700aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>
+      </svg>
+    </div>
+    <div class="mc-label">Ambiente</div>
+    <div class="mc-val danger" style="color:#7700aa">POLVO</div>
+    <div class="mc-unit">Partículas abrasivas</div>
+  </div>
+  <div class="metric-card warn" id="mc-agua">
+    <div class="mc-icon" style="background:#e6f4ff">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0066cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+      </svg>
+    </div>
+    <div class="mc-label">Humedad</div>
+    <div class="mc-val danger" style="color:#0066cc">ELEVADA</div>
+    <div class="mc-unit">Riesgo corrosión</div>
+  </div>
+</div>
+
+<div class="status-bar" id="statusBar">
+  <div class="status-pill bad"><div class="dot bad"></div>Ruido excesivo</div>
+  <div class="status-pill bad"><div class="dot bad"></div>Sobrecalentamiento</div>
+  <div class="status-pill bad"><div class="dot bad"></div>Escurrimiento de grasa</div>
+  <div class="status-pill warn"><div class="dot warn"></div>Lubricante fuera de rango</div>
+  <div class="status-pill warn"><div class="dot warn"></div>Relubricación: 15 días</div>
+</div>
+
+<div class="steps-nav">
+  <div class="snav active" onclick="showPanel(0)">Inicio</div>
+  <div class="snav" onclick="showPanel(1)">Paso 1</div>
+  <div class="snav" onclick="showPanel(2)">Paso 2</div>
+  <div class="snav" onclick="showPanel(3)">Paso 3</div>
+  <div class="snav" onclick="showPanel(4)">Paso 4</div>
+  <div class="snav" onclick="showPanel(5)">Paso 5</div>
+  <div class="snav" onclick="showPanel(6)">Conclusión</div>
+</div>
+
+<div class="panel active" id="panel-0">
+  <div class="step-card">
+    <div class="step-title">Proceso de selección MOLUB – 5 pasos</div>
+    <div class="grid2">
+      <div class="mini-card"><div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div><div class="mini-label">Paso 1</div><div class="mini-val" style="font-size:12px">Recolección de datos en campo</div></div></div>
+      <div class="mini-card"><div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div class="mini-label">Paso 2</div><div class="mini-val" style="font-size:12px">Análisis técnico</div></div></div>
+      <div class="mini-card"><div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div class="mini-label">Paso 3</div><div class="mini-val" style="font-size:12px">Definir qué necesita el lubricante</div></div></div>
+      <div class="mini-card"><div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="mini-label">Paso 4</div><div class="mini-val" style="font-size:12px">Recomendación técnica documentada</div></div></div>
+      <div class="mini-card" style="grid-column:1/-1"><div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="12" y2="17"/></svg></div><div><div class="mini-label">Paso 5</div><div class="mini-val" style="font-size:12px">Consulta en la APP SYNLOX (opcional)</div></div></div>
+    </div>
+  </div>
+  <div class="nav-row"><div class="nav-btn next" onclick="showPanel(1)">Iniciar análisis → Paso 1</div></div>
+</div>
+
+<div class="panel" id="panel-1">
+  <div class="step-card">
+    <div class="step-title">Paso 1 – Recolección de datos en campo</div>
+    <div class="grid3">
+      <div class="mini-card"><div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></div><div><div class="mini-label">Equipo</div><div class="mini-val" style="font-size:11px">Banda Transportadora</div></div></div>
+      <div class="mini-card"><div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="mini-label">Área</div><div class="mini-val" style="font-size:11px">Zona de carga</div></div></div>
+      <div class="mini-card"><div class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></div><div><div class="mini-label">Componente</div><div class="mini-val" style="font-size:11px">Rodamiento bolas</div></div></div>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:#444;padding:8px;background:#eeeeff;border-radius:7px;font-weight:700">Lubricante actual: MOBILUX GRADO 2 – Base litio NLGI 2 sin EP</div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="mini-card"><div class="mini-icon" style="background:#fff0f0"><svg viewBox="0 0 24 24" fill="none" stroke="#c0000a" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div><div><div class="mini-label">Temperatura</div><div class="mini-val bad">95 °C</div></div></div>
+      <div class="mini-card"><div class="mini-icon" style="background:#eeeeff"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="mini-label">Velocidad</div><div class="mini-val">2,200 RPM</div></div></div>
+      <div class="mini-card"><div class="mini-icon" style="background:#fff8e6"><svg viewBox="0 0 24 24" fill="none" stroke="#cc8800" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div><div class="mini-label">Carga</div><div class="mini-val bad">ALTA</div></div></div>
+      <div class="mini-card"><div class="mini-icon" style="background:#fff0f0"><svg viewBox="0 0 24 24" fill="none" stroke="#c0000a" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div class="mini-label">Vibración</div><div class="mini-val bad">ALTA</div></div></div>
+      <div class="mini-card"><div class="mini-icon" style="background:#f5f0ff"><svg viewBox="0 0 24 24" fill="none" stroke="#7700aa" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg></div><div><div class="mini-label">Ambiente</div><div class="mini-val bad" style="color:#7700aa">POLVO</div></div></div>
+      <div class="mini-card"><div class="mini-icon" style="background:#e6f4ff"><svg viewBox="0 0 24 24" fill="none" stroke="#0066cc" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div><div><div class="mini-label">Humedad</div><div class="mini-val bad" style="color:#0066cc">ELEVADA</div></div></div>
+    </div>
+    <div class="alert">Problemática: Ruido excesivo, sobrecalentamiento y escurrimiento de grasa.</div>
+  </div>
+  <div class="nav-row"><div class="nav-btn" onclick="showPanel(0)">← Atrás</div><div class="nav-btn next" onclick="showPanel(2)">Paso 2 →</div></div>
+</div>
+
+<div class="panel" id="panel-2">
+  <div class="step-card">
+    <div class="step-title">Paso 2 – Análisis técnico</div>
+    <div class="cmp">
+      <div class="cmp-col manual"><div class="cmp-title">Manual del equipo</div>
+        <div class="li">Base litio</div><div class="li">Consistencia: NLGI 2</div>
+        <div class="li">Temp. máx: <strong>80 °C</strong></div><div class="li">Relubricación: 15 días</div>
+      </div>
+      <div class="cmp-col campo"><div class="cmp-title red">Realidad en campo</div>
+        <div class="li">Temperatura: <strong style="color:#c0000a">95 °C (+15°C)</strong></div>
+        <div class="li">Carga y vibración: <strong style="color:#c0000a">Alta</strong></div>
+        <div class="li">Ambiente: <strong style="color:#c0000a">Húmedo + Polvo</strong></div>
+      </div>
+    </div>
+    <div class="alert">El lubricante trabaja 15 °C por encima del rango recomendado. Riesgo de falla inminente.</div>
+  </div>
+  <div class="nav-row"><div class="nav-btn" onclick="showPanel(1)">← Paso 1</div><div class="nav-btn next" onclick="showPanel(3)">Paso 3 →</div></div>
+</div>
+
+<div class="panel" id="panel-3">
+  <div class="step-card">
+    <div class="step-title">Paso 3 – Definición de lo que se necesita</div>
+    <div class="grid2">
+      <div class="mini-card"><div class="mini-icon" style="background:#f0fff4"><svg viewBox="0 0 24 24" fill="none" stroke="#007a2a" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="mini-label">Consistencia</div><div class="mini-val good">NLGI 2</div></div></div>
+      <div class="mini-card"><div class="mini-icon" style="background:#f0fff4"><svg viewBox="0 0 24 24" fill="none" stroke="#007a2a" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div><div><div class="mini-label">Alta temperatura</div><div class="mini-val good">&gt; 100 °C</div></div></div>
+      <div class="mini-card"><div class="mini-icon" style="background:#f0fff4"><svg viewBox="0 0 24 24" fill="none" stroke="#007a2a" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><div class="mini-label">Aditivos EP</div><div class="mini-val good">OBLIGATORIO</div></div></div>
+      <div class="mini-card"><div class="mini-icon" style="background:#f0fff4"><svg viewBox="0 0 24 24" fill="none" stroke="#007a2a" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div><div><div class="mini-label">Resistencia agua</div><div class="mini-val good">ALTA</div></div></div>
+    </div>
+  </div>
+  <div class="nav-row"><div class="nav-btn" onclick="showPanel(2)">← Paso 2</div><div class="nav-btn next" onclick="showPanel(4)">Paso 4 →</div></div>
+</div>
+
+<div class="panel" id="panel-4">
+  <div class="prod-box">
+    <div style="font-size:12px;opacity:.7;margin-bottom:4px">Producto recomendado</div>
+    <div class="prod-name">GRASA SYNLOX MOLY XTREME EP2</div>
+    <div class="prod-sub">Sulfonato de calcio | MoS₂ | Punto de goteo &gt;300 °C | NLGI 2</div>
+  </div>
+  <div class="step-card">
+    <div class="step-title">Justificación técnica</div>
+    <ul class="justify-list">
+      <li><span class="bullet"></span>Grasa de sulfonato de calcio para condiciones severas.</li>
+      <li><span class="bullet"></span>Punto de goteo &gt;300 °C – ideal para altas temperaturas.</li>
+      <li><span class="bullet"></span>Aditivos EP y MoS₂ – protegen bajo carga y vibración.</li>
+      <li><span class="bullet"></span>Alta resistencia al agua, humedad y contaminación.</li>
+    </ul>
+    <div class="step-title" style="margin-top:12px">Resultados esperados</div>
+    <div class="res-grid">
+      <div class="res-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>Reducción de temperatura</div>
+      <div class="res-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Menos desgaste</div>
+      <div class="res-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>15 días → 45 días</div>
+      <div class="res-item"><svg viewBox="0 0 24 24" fill="none" stroke="#0000FA" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Sin ruido excesivo</div>
+    </div>
+  </div>
+  <div class="nav-row"><div class="nav-btn" onclick="showPanel(3)">← Paso 3</div><div class="nav-btn next" onclick="showPanel(5)">Paso 5 →</div></div>
+</div>
+
+<div class="panel" id="panel-5">
+  <div class="step-card">
+    <div class="step-title">Paso 5 – APP SYNLOX vs Soporte técnico</div>
+    <div class="vs-row">
+      <div class="vs-col app">
+        <div class="vs-title">APP SYNLOX</div>
+        <div style="font-size:12px;line-height:1.8;color:#333">Recomendación automática<br>Parámetros estándar<br>Rápida y práctica<br>Buena para casos simples</div>
+      </div>
+      <div class="vs-col sop">
+        <div class="vs-title">Soporte técnico MOLUB</div>
+        <div style="font-size:12px;line-height:1.8;opacity:.93">Variables adicionales<br>Equipos críticos<br>Historial de fallas<br>Mayor validez técnica</div>
+      </div>
+    </div>
+    <div class="alert">La APP entrega una recomendación. El soporte técnico entrega la recomendación con mayor respaldo.</div>
+  </div>
+  <div class="nav-row"><div class="nav-btn" onclick="showPanel(4)">← Paso 4</div><div class="nav-btn next" onclick="showPanel(6)">Conclusión →</div></div>
+</div>
+
+<div class="panel" id="panel-6">
+  <div class="concl-box">
+    <div class="concl-title">CONCLUSIÓN DEL EJEMPLO</div>
+    <div class="concl-text">
+      El objetivo no es "vender una grasa", sino <strong>resolver un problema técnico.</strong><br><br>
+      Recopilar datos, comparar con el manual y justificar la recomendación genera confianza, resultados y confiabilidad.<br><br>
+      <strong>En MOLUB, cada recomendación se basa en datos, no en intuición.</strong>
+    </div>
+  </div>
+  <div class="nav-row" style="margin-top:12px">
+    <div class="nav-btn" onclick="showPanel(5)">← Paso 5</div>
+    <div class="nav-btn next" onclick="showPanel(0)">Volver al inicio</div>
+  </div>
+</div>
+</div>
+
+<script>
+const canvas = document.getElementById('belt');
+const ctx = canvas.getContext('2d');
+let running = false;
+let alarm = false;
+let offset = 0;
+let speed = 3;
+let rpmVals = [880, 1540, 2200, 2860, 3520];
+let tempVals = [72, 82, 95, 108, 124];
+let animId;
+let particles = [];
+let heatParticles = [];
+let vibOff = 0;
+
+canvas.width = 900;
+canvas.height = 200;
+
+for(let i=0;i<22;i++) particles.push({x:Math.random()*900,y:60+Math.random()*80,r:2+Math.random()*3,opacity:.3+Math.random()*.4});
+for(let i=0;i<12;i++) heatParticles.push({x:820+Math.random()*60,y:30+Math.random()*60,vy:-0.6-Math.random(),life:Math.random()*60,maxLife:60});
+
+function drawBelt(){
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const vib = alarm && running ? Math.sin(Date.now()/50)*2 : 0;
+
+  ctx.fillStyle='#f0f4ff';
+  ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle='#c8d0e8';
+  ctx.fillRect(0,160,W,40);
+
+  for(let i=0;i<5;i++){
+    const sx = 90 + i*160;
+    ctx.fillStyle='#6677cc';
+    ctx.fillRect(sx-8,130,16,70);
+    ctx.fillStyle='#4455aa';
+    ctx.fillRect(sx-18,190,36,10);
+  }
+
+  const beltY = 100 + vib;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(80,beltY-18,740,22,11);
+  ctx.fillStyle='#2233cc';
+  ctx.fill();
+
+  if(running){
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(80,beltY-18,740,22,11);
+    ctx.clip();
+    ctx.fillStyle='rgba(255,255,255,0.13)';
+    for(let x=-40;x<780;x+=40){
+      const xOff = ((x + offset)%40+40)%40;
+      ctx.fillRect(80+xOff,beltY-18,20,22);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(80,beltY+30,740,16,8);
+  ctx.fillStyle='#1a2299';
+  ctx.globalAlpha=0.5;
+  ctx.fill();
+  ctx.restore();
+
+  const pulleyData = [{x:80,y:beltY-7},{x:820,y:beltY-7}];
+  pulleyData.forEach(p=>{
+    ctx.save();
+    ctx.translate(p.x+vib/2,p.y);
+    ctx.beginPath();
+    ctx.arc(0,0,24,0,Math.PI*2);
+    ctx.fillStyle='#0000FA';
+    ctx.fill();
+    ctx.strokeStyle='#fff';
+    ctx.lineWidth=3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0,0,12,0,Math.PI*2);
+    ctx.fillStyle='#fff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0,0,5,0,Math.PI*2);
+    ctx.fillStyle='#0000FA';
+    ctx.fill();
+    if(running){
+      const angle = offset*0.04;
+      ctx.rotate(angle);
+      ctx.strokeStyle='#0000FA';
+      ctx.lineWidth=2;
+      for(let a=0;a<4;a++){
+        const ra=a*Math.PI/2+angle;
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo(Math.cos(ra)*11,Math.sin(ra)*11);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  });
+
+  const bearing = {x:80+vib,y:beltY-7};
+  ctx.save();
+  ctx.translate(bearing.x,bearing.y);
+  if(alarm){
+    ctx.strokeStyle='#c0000a';
+    ctx.lineWidth=3;
+    ctx.setLineDash([5,3]);
+    ctx.beginPath();
+    ctx.arc(0,0,28,0,Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+
+  const materials = [{x:220,w:70,h:18},{x:400,w:80,h:20},{x:580,w:65,h:17},{x:720,w:72,h:18}];
+  materials.forEach(m=>{
+    ctx.save();
+    ctx.translate(0, vib*0.3);
+    ctx.fillStyle='#8899dd';
+    ctx.globalAlpha=0.85;
+    ctx.beginPath();
+    ctx.ellipse(m.x,beltY-18,m.w/2,m.h/2,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle='#aabbee';
+    ctx.beginPath();
+    ctx.ellipse(m.x-5,beltY-22,m.w/3,m.h/3,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  particles.forEach(p=>{
+    ctx.save();
+    ctx.fillStyle='#666688';
+    ctx.globalAlpha=p.opacity*(alarm?1.4:0.5);
+    ctx.beginPath();
+    ctx.arc(p.x,p.y-(alarm?Math.random()*4:0),p.r,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  if(alarm){
+    heatParticles.forEach(p=>{
+      p.life+=0.8;
+      p.y+=p.vy;
+      if(p.life>p.maxLife){p.life=0;p.y=30+Math.random()*60;p.x=820+Math.random()*60;}
+      const a = 1-p.life/p.maxLife;
+      ctx.save();
+      ctx.globalAlpha=a*0.7;
+      ctx.fillStyle='#ff4400';
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,2.5,0,Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    ctx.save();
+    ctx.fillStyle='#c0000a';
+    ctx.globalAlpha=0.85+Math.sin(Date.now()/200)*0.1;
+    ctx.beginPath();
+    ctx.roundRect(730,8,160,28,6);
+    ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.globalAlpha=1;
+    ctx.font='bold 13px Arial';
+    ctx.textAlign='center';
+    ctx.fillText('⚠ FALLA DETECTADA',810,26);
+    ctx.restore();
+  }
+
+  const arrowX = running ? (420 + Math.sin(Date.now()/300)*10) : 420;
+  ctx.save();
+  ctx.fillStyle='#0000FA';
+  ctx.globalAlpha=0.9;
+  ctx.beginPath();
+  ctx.moveTo(arrowX+16,75);
+  ctx.lineTo(arrowX+30,85);
+  ctx.lineTo(arrowX+2,85);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle='#0000FA';
+  ctx.globalAlpha=0.9;
+  ctx.beginPath();
+  ctx.roundRect(10,40,160,24,5);
+  ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.globalAlpha=1;
+  ctx.font='bold 11px Arial';
+  ctx.textAlign='center';
+  ctx.fillText('Rodamiento rígido de bolas',90,56);
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle='#c0000a';
+  ctx.lineWidth=1.5;
+  ctx.setLineDash([4,3]);
+  ctx.beginPath();
+  ctx.moveTo(80,beltY-32);
+  ctx.lineTo(90,64);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  ctx.save();
+  const tColor = alarm ? '#c0000a':'#0066cc';
+  ctx.fillStyle=tColor;
+  ctx.globalAlpha=0.92;
+  ctx.beginPath();
+  ctx.roundRect(720,8,170,28,5);
+  ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.globalAlpha=1;
+  ctx.font='bold 12px Arial';
+  ctx.textAlign='center';
+  const tDisplay = alarm?'TEMP: '+tempVals[speed-1]+' °C !!!':'TEMP: '+tempVals[speed-1]+' °C';
+  ctx.fillText(tDisplay,805,26);
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle='#0000FA';
+  ctx.font='bold 11px Arial';
+  ctx.textAlign='center';
+  ctx.fillText('ZONA DE CARGA',450,185);
+  ctx.restore();
+
+  if(running) offset+=speed*0.8;
+}
+
+function animate(){
+  drawBelt();
+  animId=requestAnimationFrame(animate);
+}
+
+function toggleBelt(){
+  running=!running;
+  const btn=document.getElementById('btnStart');
+  if(running){
+    btn.textContent='⏹ DETENER BANDA';
+    btn.style.background='#cc0000';
+    if(!animId) animate();
+  } else {
+    btn.textContent='▶ INICIAR BANDA';
+    btn.style.background='#0000FA';
+    cancelAnimationFrame(animId);
+    animId=null;
+    offset=0;
+    drawBelt();
+  }
+}
+
+function toggleAlarm(){
+  alarm=!alarm;
+  const btn=document.getElementById('btnAlarm');
+  const grid=document.getElementById('metricsGrid');
+  const sbar=document.getElementById('statusBar');
+  if(alarm){
+    btn.textContent='✓ DESACTIVAR FALLA';
+    btn.style.background='#007a2a';
+    grid.querySelectorAll('.metric-card').forEach(c=>{c.style.background='#fff0f0';c.style.borderColor='#c0000a';});
+    sbar.querySelectorAll('.status-pill').forEach(p=>{p.classList.add('pulse');});
+    if(!running) toggleBelt();
+  } else {
+    btn.textContent='⚠ SIMULAR FALLA';
+    btn.style.background='#c0000a';
+    grid.querySelectorAll('.metric-card').forEach(c=>{c.style.background='#fff';c.style.borderColor='#0000FA';});
+    sbar.querySelectorAll('.status-pill').forEach(p=>{p.classList.remove('pulse');});
+  }
+  drawBelt();
+}
+
+function updateSpeed(v){
+  speed=parseInt(v);
+  const rpms=[880,1540,2200,2860,3520];
+  document.getElementById('speedLabel').textContent=rpms[speed-1]+' RPM';
+  document.getElementById('v-rpm').textContent=rpms[speed-1]+' RPM';
+  const temps=[72,82,95,108,124];
+  const t=temps[speed-1];
+  document.getElementById('v-temp').textContent=t+' °C';
+  const tc=document.getElementById('v-temp');
+  if(t>80){tc.className='mc-val danger';}else{tc.className='mc-val safe';}
+}
+
+function showPanel(n){
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.snav').forEach((b,i)=>b.classList.toggle('active',i===n));
+}
+
+drawBelt();
+</script>
